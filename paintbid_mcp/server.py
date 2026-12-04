@@ -22,6 +22,11 @@ MAX_SIZE = 10_000  # ft or m: far above any house, low enough that no call can s
 MAX_AREAS = 50
 MAX_MONEY = 1e9
 READ_ONLY = ToolAnnotations(read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=False)
+
+
+def _ro(title: str) -> ToolAnnotations:
+    """READ_ONLY with the tool's title: directories (Claude's) read annotations.title."""
+    return READ_ONLY.model_copy(update={"title": title})
 CAVEAT = ("An estimate from the inputs and typical defaults: check coverage on the product's data sheet, time your own "
           "crew, and use your supplier's prices before quoting.")
 
@@ -275,7 +280,7 @@ METHOD_AREA = ("Walls = perimeter × height − doors (21 ft², 3 × 7 ft) − w
                "acrylic 250 (low end of published data-sheet ranges).")
 
 
-@server.tool(title="Paint needed for rooms and walls (gallons or litres)", annotations=READ_ONLY)
+@server.tool(title="Paint needed for rooms and walls (gallons or litres)", annotations=_ro("Paint needed for rooms and walls (gallons or litres)"))
 def calculate_paint_gallons(
     areas: list[AreaIn] = Field(min_length=1, max_length=MAX_AREAS,
                                 description="Rooms, single walls or house exteriors to paint"),
@@ -350,7 +355,7 @@ class EstimateResult(BaseModel):
     more: AppLinks
 
 
-@server.tool(title="Estimate a painting job (hours, materials, bid)", annotations=READ_ONLY)
+@server.tool(title="Estimate a painting job (hours, materials, bid)", annotations=_ro("Estimate a painting job (hours, materials, bid)"))
 def estimate_painting_job(
     areas: list[AreaIn] = Field(min_length=1, max_length=MAX_AREAS,
                                 description="Rooms, walls, house exteriors and cabinets in the job"),
@@ -451,7 +456,7 @@ class PurchasePlan(BaseModel):
     more: AppLinks
 
 
-@server.tool(title="Cheapest mix of paint pails and cans", annotations=READ_ONLY)
+@server.tool(title="Cheapest mix of paint pails and cans", annotations=_ro("Cheapest mix of paint pails and cans"))
 def plan_paint_purchase(
     amount_needed: float = Field(gt=0, le=100_000, allow_inf_nan=False,
                                  description="Paint needed, gallons (imperial) or litres (metric)"),
@@ -503,7 +508,7 @@ class BidResult(BaseModel):
     more: AppLinks
 
 
-@server.tool(title="Painting bid price from costs (margin, not markup)", annotations=READ_ONLY)
+@server.tool(title="Painting bid price from costs (margin, not markup)", annotations=_ro("Painting bid price from costs (margin, not markup)"))
 def price_painting_bid(
     material_cost: float = Field(ge=0, le=MAX_MONEY, allow_inf_nan=False, description="Paint and sundries"),
     labor_hours: float = Field(0, ge=0, le=1e6, allow_inf_nan=False, description="Painter-hours"),
